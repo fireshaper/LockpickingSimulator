@@ -349,10 +349,6 @@ export const DIMPLE_GEO: LockGeometry = {
 };
 
 /**
- * Short hook: the tip rises 2 mm above the shaft. With so little height the
- * shaft runs close under the pins in front of the one being lifted.
- */
-/**
  * Wafer lock: thin flat wafers stand across the plug, each with a window the
  * key passes through. A spring holds each wafer down so its bottom end sticks
  * out into a groove in the housing. Every wafer needs the same lift to come
@@ -385,6 +381,10 @@ export const WAFER = {
   tipRise: 0.15e-3,
 };
 
+/**
+ * Short hook: the tip rises 2 mm above the shaft. With so little height the
+ * shaft runs close under the pins in front of the one being lifted.
+ */
 export const HOOK_PICK: PickSpec = {
   kind: 'hook',
   name: 'Short hook',
@@ -1089,6 +1089,8 @@ export function generateLock(preset: LockPreset, seed: number): LockSpec {
         const bump =
           depths >= 10 ? 2 + Math.floor(rnd() * 3) : 1 + Math.floor(rnd() * (depths - 1));
         d = (d + bump) % depths;
+        // Wrapping round must not make a step bigger than the limit above.
+        if (Math.abs(d - prev) > 7) d = prev + Math.sign(d - prev) * 7;
       }
     }
     bitting.push(d);

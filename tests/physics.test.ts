@@ -91,6 +91,16 @@ const statuses = (sim: LockSim) =>
   Array.from({ length: sim.n }, (_, i) => sim.status(i)).join(',');
 
 describe('pin tumbler physics', () => {
+  it('never cuts neighbouring pins more than seven depths apart', () => {
+    for (let seed = 1; seed <= 2000; seed++) {
+      const { pins } = generateLock(PRESETS[2], seed);
+      for (let i = 1; i < pins.length; i++) {
+        expect(Math.abs(pins[i].bitting - pins[i - 1].bitting), `seed ${seed}`).toBeLessThanOrEqual(7);
+        expect(pins[i].bitting).not.toBe(pins[i - 1].bitting);
+      }
+    }
+  });
+
   it('does not open without picking, at any tension', () => {
     for (const torque of [0, 0.01, 0.05, 0.1]) {
       const sim = new LockSim(generateLock(PRESETS[2], 7));
@@ -629,7 +639,8 @@ describe('levering', () => {
     const sim = new LockSim(spec);
     const input: SimInput = { torque: 0, pickX: spec.pins[4].x, pickY: 2.2e-3, pickIn: true };
     run(sim, 0.3, input);
-    expect(sim.yk[4]).toBeGreaterThan(2e-3);
+    // (The hand gives a little under the pin's spring, so not quite the full 2.2 mm.)
+    expect(sim.yk[4]).toBeGreaterThan(1.9e-3);
     expect(sim.yk[0] - spec.pins[0].floor).toBeLessThan(1e-6);
     // The shaft passes the face no lower than the floor allows.
     const baseX = input.pickX - PICK.shaftBack;

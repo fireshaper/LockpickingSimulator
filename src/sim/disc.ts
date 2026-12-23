@@ -250,6 +250,7 @@ export class DiscSim {
   private accumulator = 0;
   private lastTorque = 0;
   private lastAngle = 0;
+  private lastDisc = -1;
 
   constructor(spec: DiscLockSpec) {
     this.spec = spec;
@@ -280,6 +281,8 @@ export class DiscSim {
     this.sidebarCaptive = false;
     this.accumulator = 0;
     this.lastTorque = 0;
+    this.lastAngle = 0;
+    this.lastDisc = -1;
     this.pickTorque = 0;
   }
 
@@ -308,7 +311,11 @@ export class DiscSim {
     if (this.accumulator > DT) this.accumulator = 0;
 
     const t0 = this.lastTorque;
-    const a0 = input.pickDisc >= 0 ? this.lastAngle : input.pickAngle;
+    // The hand's twist is eased across the frame, but only while it stays on
+    // one disc: on a disc it has just gripped it starts from where it grips,
+    // not from wherever it left the last one.
+    const a0 =
+      input.pickDisc >= 0 && input.pickDisc === this.lastDisc ? this.lastAngle : input.pickAngle;
     for (let k = 1; k <= steps; k++) {
       const a = k / steps;
       this.substep(
@@ -321,6 +328,7 @@ export class DiscSim {
     if (steps > 0) {
       this.lastTorque = input.torque;
       this.lastAngle = input.pickAngle;
+      this.lastDisc = input.pickDisc;
     }
     if (input.pickDisc < 0) this.pickTorque = 0;
     this.time += steps * DT;

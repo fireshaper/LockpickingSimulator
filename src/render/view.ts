@@ -189,7 +189,10 @@ export class LockView {
     } else {
       this.camera.position.set(L / 2 - 13, 9, dist);
     }
+    // Drop whatever swing is left over from a drag, so the camera stays put.
+    this.controls.enableDamping = false;
     this.controls.update();
+    this.controls.enableDamping = true;
   }
 
   /** Build all meshes for a lock. */
@@ -425,6 +428,15 @@ export class LockView {
     return this.pick.geometry.groups.length > 1 ? [this.mat.steel, this.mat.handle] : this.mat.steel;
   }
 
+  /** Give a mesh a new shape, and forget the old one. */
+  private swapGeometry(mesh: THREE.Mesh, next: THREE.BufferGeometry) {
+    const old = mesh.geometry;
+    old.dispose();
+    this.disposables = this.disposables.filter((d) => d !== old);
+    mesh.geometry = next;
+    this.disposables.push(next);
+  }
+
   /** No pick in hand: hide it. */
   setPickVisible(visible: boolean) {
     this.pick.visible = visible;
@@ -434,17 +446,13 @@ export class LockView {
   setWrench(kind: 'bok' | 'tok' | null) {
     this.wrench.visible = kind !== null;
     if (!kind) return;
-    this.wrench.geometry.dispose();
-    this.wrench.geometry = buildWrench(this.spec, kind === 'tok');
-    this.disposables.push(this.wrench.geometry);
+    this.swapGeometry(this.wrench, buildWrench(this.spec, kind === 'tok'));
   }
 
   /** Swap the drawn tool on a pin lock, after the simulation has swapped its own. */
   setPick(pick: PickSpec) {
-    this.pick.geometry.dispose();
-    this.pick.geometry = buildPick(pick);
+    this.swapGeometry(this.pick, buildPick(pick));
     this.pick.material = this.pickMaterials();
-    this.disposables.push(this.pick.geometry);
   }
 
   sync(

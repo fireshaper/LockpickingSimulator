@@ -436,7 +436,7 @@ const customText = document.createElement('span');
   buildName.textContent = 'Build a lock…';
   const buildText = document.createElement('span');
   buildText.textContent =
-    'Choose how many pin stacks it has, up to seven, which key pin and driver go in each, and how long each key pin is.';
+    'Choose how many pin stacks it has, up to seven, which key pin and driver go in each, how long each key pin is, and whether the core is countermilled.';
   build.append(buildName, buildText);
   build.addEventListener('click', openBuilder);
   grid.append(build, pickIt);

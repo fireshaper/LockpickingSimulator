@@ -168,4 +168,25 @@ describe('disc detainer physics', () => {
       }
     }
   });
+
+  it('gripping a disc does not jerk it toward where the last one was left', () => {
+    const sim = new DiscSim(generateDiscLock(DISC_PRESETS[0], 3));
+    const input: DiscInput = { torque: 0, pickDisc: 0, pickAngle: 0 };
+    for (let t = 0; t < 1; t += FRAME) {
+      input.pickAngle = Math.min(1.2, input.pickAngle + 8 * FRAME);
+      sim.step(FRAME, input);
+    }
+    expect(sim.phi[0]).toBeCloseTo(1.2, 2);
+    input.pickDisc = -1;
+    run(sim, 0.3, input);
+    // Take hold of the next disc exactly where it is.
+    input.pickDisc = 1;
+    input.pickAngle = sim.phi[1];
+    let moved = 0;
+    for (let t = 0; t < 0.2; t += FRAME) {
+      sim.step(FRAME, input);
+      moved = Math.max(moved, Math.abs(sim.phi[1]));
+    }
+    expect(moved).toBeLessThan(1e-4);
+  });
 });
